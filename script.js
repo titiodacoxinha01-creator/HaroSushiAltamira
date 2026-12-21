@@ -1,6 +1,10 @@
-// Comidinhas flutuando ao fundo
+const S = window.SITE;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- Comidinhas flutuando ao fundo ----------
 const layer = document.querySelector('.float-layer');
-['🍣','🍱','🥢','🍤','🥟','🍜','🥭','🍕','🍙'].forEach((e, i) => {
+['🍣','🍱','🥢','🍤','🥟','🍜','🥭','🍕','🍙'].forEach(e => {
   for (let k = 0; k < 2; k++) {
     const s = document.createElement('span');
     s.textContent = e;
@@ -12,33 +16,98 @@ const layer = document.querySelector('.float-layer');
   }
 });
 
-// Cupom: copiar
-const coupon = document.getElementById('coupon');
-const label = document.getElementById('copyLabel');
-async function copyCoupon() {
-  try { await navigator.clipboard.writeText('BOASVINDAS'); }
+// ---------- Cartões das marcas ----------
+$('grid').innerHTML = S.brands.map(b => `
+  <a class="card" style="--c:${esc(b.color)}" href="${esc(b.url)}" target="_blank" rel="noopener">
+    <img src="${esc(b.logo)}" alt="" loading="lazy">
+    <div><h3>${esc(b.name)}</h3>${b.description ? `<p>${esc(b.description)}</p>` : ''}</div>
+    <span class="go">Pedir →</span>
+  </a>`).join('');
+
+// ---------- Carrossel de marcas no topo (prato giratório) ----------
+const plate = $('plate'), plateName = $('plateName');
+let cur = -1, spinDir = 1;
+function makeSlide(b) {
+  const el = document.createElement('a');
+  el.className = 'slide';
+  el.href = b.url; el.target = '_blank'; el.rel = 'noopener';
+  el.style.setProperty('--c', b.color);
+  el.innerHTML = `<img src="${esc(b.image || b.logo)}" alt="${esc(b.name)}">`;
+  return el;
+}
+function show(i) {
+  const b = S.brands[i];
+  const next = makeSlide(b);
+  const old = plate.querySelector('.slide:not(.out)');
+  next.classList.add('in');
+  next.style.setProperty('--dir', spinDir);
+  plate.appendChild(next);
+  if (old) {
+    old.classList.add('out');
+    old.style.setProperty('--dir', spinDir);
+    setTimeout(() => old.remove(), 900);
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => next.classList.remove('in')));
+  plate.style.setProperty('--glow', b.color);
+  plateName.classList.remove('pop'); void plateName.offsetWidth;
+  plateName.textContent = b.name;
+  plateName.style.color = '#fff';
+  plateName.style.background = b.color;
+  plateName.classList.add('pop');
+  cur = i;
+}
+if (S.brands.length) {
+  S.brands.forEach(b => { new Image().src = b.image || b.logo; });
+  show(0);
+  setInterval(() => { spinDir = 1; show((cur + 1) % S.brands.length); }, (S.carouselSeconds || 5) * 1000);
+}
+
+// ---------- Cupom fixo (sem contador) ----------
+$('couponCode').textContent = S.firstCoupon.code;
+$('couponLabel').textContent = S.firstCoupon.label;
+document.getElementById('promoCode').textContent = S.firstCoupon.code;
+
+async function copyText(text, labelEl) {
+  try { await navigator.clipboard.writeText(text); }
   catch {
     const t = document.createElement('textarea');
-    t.value = 'BOASVINDAS'; document.body.appendChild(t); t.select();
+    t.value = text; document.body.appendChild(t); t.select();
     document.execCommand('copy'); t.remove();
   }
-  label.textContent = 'Copiado! ✅';
-  setTimeout(() => label.textContent = 'Copiar', 2200);
+  const prev = labelEl.textContent;
+  labelEl.textContent = 'Copiado! ✅';
+  setTimeout(() => labelEl.textContent = prev, 2200);
 }
-coupon.addEventListener('click', copyCoupon);
-coupon.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyCoupon(); } });
+const coupon = $('coupon');
+const copyFirst = () => copyText(S.firstCoupon.code, $('copyLabel'));
+coupon.addEventListener('click', copyFirst);
+coupon.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyFirst(); } });
 
-// Contagem regressiva: reinicia a cada 6h para sempre ter urgência real no dia
-const CYCLE = 6 * 3600 * 1000;
+// ---------- Cupons extras (contador só quando houver "endsAt") ----------
 const pad = n => String(n).padStart(2, '0');
-function tick() {
-  const left = CYCLE - (Date.now() % CYCLE);
-  const h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000), s = Math.floor(left % 60000 / 1000);
-  document.getElementById('tH').textContent = pad(h);
-  document.getElementById('tM').textContent = pad(m);
-  document.getElementById('tS').textContent = pad(s);
-  document.getElementById('miniTimer').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+const extras = (S.coupons || []).filter(c => c.active !== false && (!c.endsAt || new Date(c.endsAt) > new Date()));
+if (extras.length) {
+  const box = $('extraCoupons');
+  box.hidden = false;
+  box.innerHTML = extras.map((c, i) => `
+    <div class="xc">
+      <div class="xc-info">
+        <b>${esc(c.title || c.code)}</b>
+        ${c.description ? `<p>${esc(c.description)}</p>` : ''}
+        ${c.endsAt ? `<div class="xc-timer" data-end="${esc(c.endsAt)}">⏰ Termina em <span>--:--:--</span></div>` : ''}
+      </div>
+      <button class="xc-copy" data-code="${esc(c.code)}">${esc(c.code)}<small>copiar</small></button>
+    </div>`).join('');
+  box.querySelectorAll('.xc-copy').forEach(btn =>
+    btn.addEventListener('click', () => copyText(btn.dataset.code, btn.querySelector('small'))));
+  const tick = () => box.querySelectorAll('.xc-timer').forEach(el => {
+    const left = new Date(el.dataset.end) - Date.now();
+    if (left <= 0) { el.closest('.xc').remove(); if (!box.children.length) box.hidden = true; return; }
+    const d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5),
+          m = Math.floor(left % 36e5 / 6e4), s = Math.floor(left % 6e4 / 1e3);
+    el.querySelector('span').textContent = (d ? d + 'd ' : '') + `${pad(h)}:${pad(m)}:${pad(s)}`;
+  });
+  tick(); setInterval(tick, 1000);
 }
-tick(); setInterval(tick, 1000);
 
-document.getElementById('year').textContent = new Date().getFullYear();
+$('year').textContent = new Date().getFullYear();

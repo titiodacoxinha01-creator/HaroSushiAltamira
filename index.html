@@ -21,21 +21,22 @@
 <div class="float-layer" aria-hidden="true"></div>
 
 <header class="hero">
-  <div class="promo-bar">🔥 Cupom <strong>BOASVINDAS</strong> na sua 1ª compra · <span id="miniTimer">--:--:--</span></div>
+  <div class="promo-bar">🔥 Cupom <strong id="promoCode">BOASVINDAS</strong> na sua 1ª compra</div>
 
   <div class="hero-inner">
-    <div class="mascot">
-      <img src="https://userfiles.sdwc.me/4a4dde6b6aaf81b878523.webp" alt="Grupo Harô Altamira" width="132" height="132">
+    <div class="plate-wrap">
+      <div class="plate" id="plate" aria-live="polite"></div>
       <span class="sparkle s1">✨</span><span class="sparkle s2">✨</span>
     </div>
+    <p class="plate-name" id="plateName"></p>
     <p class="kicker">Grupo Harô · Altamira</p>
     <h1>Bateu a fome?<br><span class="wiggle">A gente</span> resolve! 🍣</h1>
     <p class="sub">A maior rede de sushi delivery chegou com <strong>7 cardápios</strong> pra todo mundo da sua mesa. Escolha, peça e receba quentinho (ou geladinho, no caso do sushi 😉).</p>
 
     <div class="coupon" id="coupon" role="button" tabindex="0" aria-label="Copiar cupom BOASVINDAS">
       <div class="coupon-left">
-        <small>Cupom de boas-vindas</small>
-        <b>BOASVINDAS</b>
+        <small id="couponLabel">Cupom de boas-vindas</small>
+        <b id="couponCode">BOASVINDAS</b>
       </div>
       <div class="coupon-right"><span id="copyLabel">Copiar</span></div>
     </div>
@@ -47,52 +48,13 @@
 </header>
 
 <main>
-  <section class="timer-card">
-    <p>⏰ Oferta termina em</p>
-    <div class="timer" id="timer">
-      <div><b id="tH">00</b><span>horas</span></div>
-      <i>:</i>
-      <div><b id="tM">00</b><span>min</span></div>
-      <i>:</i>
-      <div><b id="tS">00</b><span>seg</span></div>
-    </div>
-    <p class="hint">Chame no WhatsApp e peça os cupons e promoções do dia!</p>
-  </section>
+  <section class="extra-coupons" id="extraCoupons" hidden></section>
 
   <section id="marcas" class="brands">
     <h2>Escolha seu cardápio <span>😋</span></h2>
     <p class="lead">Toque na marca e peça direto no site oficial de Altamira.</p>
 
-    <div class="grid">
-      <a class="card c-haro" href="https://harosushi.com.br/pa-haro-sushi-altamira" target="_blank" rel="noopener">
-        <img src="https://userfiles.sdwc.me/878ee9870ac48bbac786a.webp" alt="" loading="lazy">
-        <div><h3>Harô Sushi</h3><p>🍣 Combinados, hots e temakis</p></div><span class="go">Pedir →</span>
-      </a>
-      <a class="card c-redwok" href="https://redwok.com.br/pa-haro-sushi-altamira" target="_blank" rel="noopener">
-        <img src="https://userfiles.sdwc.me/c786ab0dc48d7fd583d29.webp" alt="" loading="lazy">
-        <div><h3>Red Wok</h3><p>🥡 Wok na chapa, bem temperado</p></div><span class="go">Pedir →</span>
-      </a>
-      <a class="card c-roll" href="https://theroll.com.br/pa-haro-sushi-altamira" target="_blank" rel="noopener">
-        <img src="https://userfiles.sdwc.me/19332e0d61ca3fcd4a541.webp" alt="" loading="lazy">
-        <div><h3>The Roll Sushi Delivery</h3><p>🍱 Rolls pra dividir (ou não)</p></div><span class="go">Pedir →</span>
-      </a>
-      <a class="card c-parma" href="https://tioparma.com.br/pa-haro-sushi-altamira" target="_blank" rel="noopener">
-        <img src="https://userfiles.sdwc.me/332e0d61ca3fcd4a541a7.webp" alt="" loading="lazy">
-        <div><h3>Tio Parma</h3><p>🍝 Massas e parmegianas caprichadas</p></div><span class="go">Pedir →</span>
-      </a>
-      <a class="card c-hapoke" href="https://hapoke.com.br/pa-haro-sushi-altamira" target="_blank" rel="noopener">
-        <img src="https://userfiles.sdwc.me/78ee9870ac48bbac786ab.webp" alt="" loading="lazy">
-        <div><h3>Hapoke Hawaiian Food</h3><p>🥗 Poke fresquinho, estilo havaiano</p></div><span class="go">Pedir →</span>
-      </a>
-      <a class="card c-eatpo" href="https://eatpo.com.br/pa-haro-sushi-altamira" target="_blank" rel="noopener">
-        <img src="https://userfiles.sdwc.me/fcd4a541a71006e6acb2d.webp" alt="" loading="lazy">
-        <div><h3>Eat Po</h3><p>🍜 Comida oriental de conforto</p></div><span class="go">Pedir →</span>
-      </a>
-      <a class="card c-mango" href="https://mangosalad.com.br/pa-haro-sushi-altamira" target="_blank" rel="noopener">
-        <img src="https://userfiles.sdwc.me/d61ca3fcd4a541a71006e.webp" alt="" loading="lazy">
-        <div><h3>Mango Salad</h3><p>🥭 Saladas leves e saborosas</p></div><span class="go">Pedir →</span>
-      </a>
-    </div>
+    <div class="grid" id="grid"></div>
   </section>
 
   <section class="why">
@@ -119,6 +81,7 @@
 
 <a class="fab" href="https://wa.me/5593991731985" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">💬<span>Pedir no Zap</span></a>
 
+<script src="config.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
