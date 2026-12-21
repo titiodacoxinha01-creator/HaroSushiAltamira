@@ -25,7 +25,7 @@ $('grid').innerHTML = S.brands.map(b => `
   </a>`).join('');
 
 // ---------- Carrossel de marcas no topo (prato giratório) ----------
-const plate = $('plate'), plateName = $('plateName');
+const plate = $('plate'), plateLogo = $('plateLogo');
 let cur = -1, spinDir = 1, round = 0;
 function makeSlide(b) {
   const el = document.createElement('a');
@@ -33,7 +33,7 @@ function makeSlide(b) {
   el.href = b.url; el.target = '_blank'; el.rel = 'noopener';
   el.style.setProperty('--c', b.color);
   const photo = (b.images && b.images.length) ? b.images[round % b.images.length] : (b.image || b.logo);
-  el.innerHTML = `<img src="${esc(photo)}" alt="${esc(b.name)}"><span class="badge"><img src="${esc(b.logo)}" alt=""></span>`;
+  el.innerHTML = `<img src="${esc(photo)}" alt="${esc(b.name)}">`;
   return el;
 }
 function show(i) {
@@ -48,13 +48,18 @@ function show(i) {
     old.style.setProperty('--dir', spinDir);
     setTimeout(() => old.remove(), 900);
   }
-  requestAnimationFrame(() => requestAnimationFrame(() => next.classList.remove('in')));
+  void next.offsetWidth; setTimeout(() => next.classList.remove('in'), 30);
   plate.style.setProperty('--glow', b.color);
-  plateName.classList.remove('pop'); void plateName.offsetWidth;
-  plateName.textContent = b.name;
-  plateName.style.color = '#fff';
-  plateName.style.background = b.color;
-  plateName.classList.add('pop');
+  const lg = document.createElement('a');
+  lg.className = 'lg in';
+  lg.href = b.url; lg.target = '_blank'; lg.rel = 'noopener';
+  lg.setAttribute('aria-label', b.name);
+  lg.style.setProperty('--c', b.color);
+  lg.innerHTML = `<img src="${esc(b.logo)}" alt="${esc(b.name)}">`;
+  const oldLg = plateLogo.querySelector('.lg:not(.out)');
+  plateLogo.appendChild(lg);
+  if (oldLg) { oldLg.classList.add('out'); setTimeout(() => oldLg.remove(), 700); }
+  void lg.offsetWidth; setTimeout(() => lg.classList.remove('in'), 30);
   cur = i;
 }
 if (S.brands.length) {
