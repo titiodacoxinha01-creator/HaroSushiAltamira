@@ -26,13 +26,14 @@ $('grid').innerHTML = S.brands.map(b => `
 
 // ---------- Carrossel de marcas no topo (prato giratório) ----------
 const plate = $('plate'), plateName = $('plateName');
-let cur = -1, spinDir = 1;
+let cur = -1, spinDir = 1, round = 0;
 function makeSlide(b) {
   const el = document.createElement('a');
   el.className = 'slide';
   el.href = b.url; el.target = '_blank'; el.rel = 'noopener';
   el.style.setProperty('--c', b.color);
-  el.innerHTML = `<img src="${esc(b.image || b.logo)}" alt="${esc(b.name)}">`;
+  const photo = (b.images && b.images.length) ? b.images[round % b.images.length] : (b.image || b.logo);
+  el.innerHTML = `<img src="${esc(photo)}" alt="${esc(b.name)}"><span class="badge"><img src="${esc(b.logo)}" alt=""></span>`;
   return el;
 }
 function show(i) {
@@ -57,9 +58,9 @@ function show(i) {
   cur = i;
 }
 if (S.brands.length) {
-  S.brands.forEach(b => { new Image().src = b.image || b.logo; });
+  S.brands.forEach(b => [b.logo, ...(b.images || [])].forEach(u => { new Image().src = u; }));
   show(0);
-  setInterval(() => { spinDir = 1; show((cur + 1) % S.brands.length); }, (S.carouselSeconds || 5) * 1000);
+  setInterval(() => { spinDir = 1; const n = (cur + 1) % S.brands.length; if (n === 0) round++; show(n); }, (S.carouselSeconds || 5) * 1000);
 }
 
 // ---------- Cupom fixo (sem contador) ----------
